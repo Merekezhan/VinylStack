@@ -8,7 +8,7 @@
         android:required="false" />
         
     <application
-        android:label="vinylstack"
+        android:label="Vinylstack"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity
