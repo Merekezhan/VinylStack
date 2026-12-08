@@ -8,6 +8,7 @@ import '../collection/collection_item.dart';
 import '../collection/collection_notifier.dart';
 import '../collection/collection_status.dart';
 import 'album.dart';
+import 'album_collection_info.dart';
 
 class AlbumDetailsScreen extends StatelessWidget {
   const AlbumDetailsScreen({super.key, required this.album});
@@ -21,9 +22,9 @@ class AlbumDetailsScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final collection = context.watch<CollectionNotifier>();
 
-    final alreadyAdded = collection.items.any(
-      (item) => item.releaseId == album.id,
-    );
+    final collectionInfo = AlbumCollectionInfo.join(album, collection.items);
+
+    final alreadyAdded = collectionInfo.isInCollection;
 
     final isBusy = collection.isLoading || collection.isSaving;
 
@@ -77,6 +78,11 @@ class AlbumDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 28),
 
                   _buildInformation(context),
+
+                  if (collectionInfo.isInCollection) ...[
+                    const SizedBox(height: 16),
+                    _buildCollectionInformation(context, collectionInfo),
+                  ],
 
                   const SizedBox(height: 24),
 
@@ -132,6 +138,73 @@ class AlbumDetailsScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildCollectionInformation(
+    BuildContext context,
+    AlbumCollectionInfo info,
+  ) {
+    final theme = Theme.of(context);
+    final item = info.collectionItem;
+
+    if (item == null) {
+      return const SizedBox.shrink();
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  info.isWishlist ? Icons.favorite : Icons.check_circle,
+                  color: theme.colorScheme.primary,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    info.isWishlist ? 'In your wishlist' : 'In your collection',
+                    style: theme.textTheme.titleLarge,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 16),
+            _infoRow(context, 'Status', item.status.label),
+            _infoRow(
+              context,
+              'Your rating',
+              info.rating == null ? 'Not rated' : '${info.rating}/5',
+            ),
+            _infoRow(context, 'Pressing', info.pressing),
+            if (info.review?.isNotEmpty == true) ...[
+              const SizedBox(height: 12),
+              Text('Personal review', style: theme.textTheme.titleSmall),
+              const SizedBox(height: 8),
+              Text(info.review ?? ''),
+            ],
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                onPressed: () async {
+                  await Navigator.of(context).push<bool>(
+                    MaterialPageRoute(
+                      builder: (_) => CollectionFormScreen(item: item),
+                    ),
+                  );
+                },
+                icon: const Icon(Icons.edit_outlined),
+                label: const Text('Edit Collection Record'),
+              ),
+            ),
+          ],
         ),
       ),
     );
