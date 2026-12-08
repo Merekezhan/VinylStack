@@ -43,7 +43,8 @@ class CollectionScreen extends StatelessWidget {
               hasScrollBody: false,
               child: Center(child: CircularProgressIndicator()),
             )
-          else if (notifier.error != null && notifier.items.isEmpty)
+          else if (notifier.isOffline ||
+              (notifier.error != null && notifier.items.isEmpty))
             SliverFillRemaining(
               hasScrollBody: false,
               child: _buildError(context, notifier),
@@ -159,7 +160,7 @@ class CollectionScreen extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 12),
             child: CollectionCard(
               item: item,
-              isBusy: notifier.isSaving,
+              isBusy: !notifier.canModify,
               onEdit: () => _openForm(context, item: item),
               onDelete: () => _confirmDelete(context, item),
             ),
@@ -217,20 +218,72 @@ class CollectionScreen extends StatelessWidget {
   }
 
   Widget _buildError(BuildContext context, CollectionNotifier notifier) {
-    return Padding(
-      padding: const EdgeInsets.all(24),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          const Icon(Icons.error_outline, size: 48),
-          const SizedBox(height: 12),
-          Text(
-            notifier.error?.message ?? 'Could not load collection.',
-            textAlign: TextAlign.center,
+    final theme = Theme.of(context);
+    final offline = notifier.isOffline;
+
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 460),
+          child: Card(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(
+                    offline ? Icons.wifi_off_rounded : Icons.error_outline,
+                    size: 56,
+                    color: theme.colorScheme.secondary,
+                  ),
+                  const SizedBox(height: 16),
+                  Text(
+                    offline ? "You're offline" : 'Something went wrong',
+                    style: theme.textTheme.headlineSmall,
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    offline
+                        ? 'Your collection is temporarily unavailable. '
+                              'Check your internet connection and try again.'
+                        : 'Could not complete the request.',
+                    textAlign: TextAlign.center,
+                  ),
+                  const SizedBox(height: 20),
+                  Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.all(16),
+                    decoration: BoxDecoration(
+                      color: theme.colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text('Last error', style: theme.textTheme.labelLarge),
+                        const SizedBox(height: 6),
+                        Text(notifier.lastError ?? 'Unknown error'),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 20),
+                  SizedBox(
+                    width: double.infinity,
+                    child: FilledButton.icon(
+                      onPressed: notifier.isLoading || notifier.isSaving
+                          ? null
+                          : notifier.retry,
+                      icon: const Icon(Icons.refresh),
+                      label: Text(offline ? 'Retry connection' : 'Retry'),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-          const SizedBox(height: 12),
-          FilledButton(onPressed: notifier.retry, child: const Text('Retry')),
-        ],
+        ),
       ),
     );
   }

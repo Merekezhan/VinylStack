@@ -134,5 +134,94 @@ void main() {
       expect(notifier.error, isA<NotFoundException>());
       expect(notifier.totalCount, 3);
     });
+    test('exposes offline state and last error', () async {
+      repository.failure = const NoConnectionException();
+
+      await notifier.load();
+
+      expect(notifier.isOffline, isTrue);
+      expect(notifier.lastError, 'No internet connection.');
+      expect(notifier.canModify, isFalse);
+      expect(notifier.isLoading, isFalse);
+    });
+
+    test('retry restores collection after offline error', () async {
+      repository.failure = const NoConnectionException();
+
+      await notifier.load();
+
+      expect(notifier.isOffline, isTrue);
+
+      repository.failure = null;
+
+      await notifier.retry();
+
+      expect(notifier.isOffline, isFalse);
+      expect(notifier.lastError, isNull);
+      expect(notifier.canModify, isTrue);
+      expect(notifier.totalCount, 3);
+    });
+
+    test('failed offline create does not add a record', () async {
+      await notifier.load();
+
+      final originalCount = notifier.totalCount;
+
+      final draft = notifier.items.first.copyWith(
+        id: '',
+        releaseId: 'offline-test',
+      );
+
+      repository.failure = const NoConnectionException();
+
+      final saved = await notifier.create(draft);
+
+      expect(saved, isNull);
+      expect(notifier.totalCount, originalCount);
+      expect(notifier.isOffline, isTrue);
+      expect(notifier.canModify, isFalse);
+    });
+
+    test('failed offline update preserves original record', () async {
+      await notifier.load();
+
+      final original = notifier.items.first;
+
+      repository.failure = const NoConnectionException();
+
+      final saved = await notifier.update(original.copyWith(rating: 1));
+
+      expect(saved, isNull);
+      expect(notifier.items.first.rating, original.rating);
+      expect(notifier.isOffline, isTrue);
+      expect(notifier.canModify, isFalse);
+    });
+
+    test('failed offline delete preserves record', () async {
+      await notifier.load();
+
+      final originalCount = notifier.totalCount;
+      final id = notifier.items.first.id;
+
+      repository.failure = const NoConnectionException();
+
+      final deleted = await notifier.delete(id);
+
+      expect(deleted, isFalse);
+      expect(notifier.totalCount, originalCount);
+      expect(notifier.items.any((item) => item.id == id), isTrue);
+      expect(notifier.isOffline, isTrue);
+      expect(notifier.canModify, isFalse);
+
+      repository.failure = null;
+
+      // Writes remain blocked until collection is refreshed.
+      expect(await notifier.delete(id), isFalse);
+
+      await notifier.retry();
+
+      expect(notifier.canModify, isTrue);
+      expect(await notifier.delete(id), isTrue);
+    });
   });
 }

@@ -88,6 +88,11 @@ class AlbumDetailsScreen extends StatelessWidget {
 
                   if (isBusy)
                     const Center(child: CircularProgressIndicator())
+                  else if (collection.isOffline)
+                    const FilledButton(
+                      onPressed: null,
+                      child: Text('Collection unavailable offline'),
+                    )
                   else if (alreadyAdded)
                     const FilledButton(
                       onPressed: null,
@@ -193,13 +198,15 @@ class AlbumDetailsScreen extends StatelessWidget {
             SizedBox(
               width: double.infinity,
               child: OutlinedButton.icon(
-                onPressed: () async {
-                  await Navigator.of(context).push<bool>(
-                    MaterialPageRoute(
-                      builder: (_) => CollectionFormScreen(item: item),
-                    ),
-                  );
-                },
+                onPressed: !context.watch<CollectionNotifier>().canModify
+                    ? null
+                    : () async {
+                        await Navigator.of(context).push<bool>(
+                          MaterialPageRoute(
+                            builder: (_) => CollectionFormScreen(item: item),
+                          ),
+                        );
+                      },
                 icon: const Icon(Icons.edit_outlined),
                 label: const Text('Edit Collection Record'),
               ),

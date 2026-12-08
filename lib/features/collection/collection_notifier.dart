@@ -22,6 +22,11 @@ class CollectionNotifier extends ChangeNotifier {
   List<CollectionItem> get items => List.unmodifiable(_items);
 
   ApiException? get error => _error;
+  bool get isOffline => _error is NoConnectionException;
+
+  String? get lastError => _error?.message;
+
+  bool get canModify => !_disposed && !_isLoading && !_isSaving && !isOffline;
 
   bool get isLoading => _isLoading;
   bool get isSaving => _isSaving;
@@ -101,7 +106,7 @@ class CollectionNotifier extends ChangeNotifier {
   Future<void> retry() => load();
 
   Future<CollectionItem?> create(CollectionItem item) async {
-    if (_isSaving || _isLoading || _disposed) {
+    if (!canModify) {
       return null;
     }
 
@@ -157,7 +162,7 @@ class CollectionNotifier extends ChangeNotifier {
   }
 
   Future<bool> delete(String id) async {
-    if (_isSaving || _isLoading || _disposed) {
+    if (!canModify) {
       return false;
     }
 
@@ -175,7 +180,10 @@ class CollectionNotifier extends ChangeNotifier {
 
       return true;
     } on ApiException catch (error) {
-      _error = error;
+      if (!_disposed) {
+        _error = error;
+      }
+
       return false;
     } finally {
       _isSaving = false;
