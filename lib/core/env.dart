@@ -21,5 +21,6 @@ abstract final class Env {
   static const host = collectionHost;
 
   static const collectionPath = '/api/v1/albums';
+
   static const cataloguePath = '/ws/2/release/';
 }

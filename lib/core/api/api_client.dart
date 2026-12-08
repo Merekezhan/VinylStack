@@ -46,10 +46,7 @@ class ApiClient {
   }
 
   Future<Map<String, String>> _headers() async {
-    final headers = <String, String>{
-      'Accept': 'application/json',
-      'Content-Type': 'application/json',
-    };
+    final headers = <String, String>{'Accept': 'application/json'};
 
     if (userAgent != null && !kIsWeb) {
       headers['User-Agent'] = userAgent ?? '';
@@ -84,6 +81,7 @@ class ApiClient {
       request.headers.addAll(headers);
 
       if (body != null) {
+        request.headers['Content-Type'] = 'application/json';
         request.body = jsonEncode(body);
       }
 
