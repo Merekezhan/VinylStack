@@ -7,8 +7,10 @@ import 'package:http/testing.dart';
 import 'package:vinylstack/core/api/api_client.dart';
 import 'package:vinylstack/core/api/api_exception.dart';
 import 'package:vinylstack/core/storage/secure_store.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
   ApiClient createClient(MockClient mockClient) {
     final api = ApiClient(
       mockClient,
@@ -103,6 +105,38 @@ void main() {
       final result = await api.delete('/albums/2');
 
       expect(result, isNull);
+    });
+    test('401 clears token and triggers unauthorized callback', () async {
+      FlutterSecureStorage.setMockInitialValues({});
+
+      final storage = SecureStore();
+
+      await storage.saveToken('test-token');
+
+      var unauthorizedCalled = false;
+
+      final api = ApiClient(
+        MockClient((request) async {
+          expect(request.headers['Authorization'], 'Bearer test-token');
+
+          return http.Response('Unauthorized', 401);
+        }),
+        host: 'example.com',
+        secureStore: storage,
+        onUnauthorized: () async {
+          unauthorizedCalled = true;
+        },
+      );
+
+      addTearDown(api.close);
+
+      await expectLater(
+        api.get('/albums'),
+        throwsA(isA<UnauthorizedException>()),
+      );
+
+      expect(await storage.readToken(), isNull);
+      expect(unauthorizedCalled, isTrue);
     });
   });
 }

@@ -155,42 +155,65 @@ class DiscoverScreen extends StatelessWidget {
   }
 
   Widget _buildAlbums(BuildContext context, CatalogueNotifier notifier) {
-    final width = MediaQuery.sizeOf(context).width;
-
-    final columns = width >= 1000
-        ? 5
-        : width >= 600
-        ? 3
-        : width >= 340
-        ? 2
-        : 1;
-
-    final textScale = MediaQuery.textScalerOf(context).scale(1);
-
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 20),
-      sliver: SliverGrid(
-        delegate: SliverChildBuilderDelegate((context, index) {
-          final album = notifier.items[index];
+      sliver: SliverLayoutBuilder(
+        builder: (context, constraints) {
+          final width = constraints.crossAxisExtent;
 
-          return AlbumCard(
-            album: album,
-            onTap: () {
-              Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => AlbumDetailsScreen(album: album),
-                ),
-              );
-            },
+          final textScale = MediaQuery.textScalerOf(context).scale(1);
+
+          final columns = width >= 960
+              ? 5
+              : width >= 560
+              ? 3
+              : width >= 300
+              ? 2
+              : 1;
+
+          if (textScale > 1.4) {
+            return SliverList(
+              delegate: SliverChildBuilderDelegate((context, index) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: _buildAlbumCard(context, notifier, index),
+                );
+              }, childCount: notifier.items.length),
+            );
+          }
+
+          return SliverGrid(
+            delegate: SliverChildBuilderDelegate((context, index) {
+              return _buildAlbumCard(context, notifier, index);
+            }, childCount: notifier.items.length),
+            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+              crossAxisCount: columns,
+              crossAxisSpacing: 12,
+              mainAxisSpacing: 12,
+              childAspectRatio: 0.60,
+            ),
           );
-        }, childCount: notifier.items.length),
-        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-          crossAxisCount: textScale > 1.4 ? 1 : columns,
-          crossAxisSpacing: 12,
-          mainAxisSpacing: 12,
-          childAspectRatio: textScale > 1.4 ? 0.6 : 0.65,
-        ),
+        },
       ),
+    );
+  }
+
+  Widget _buildAlbumCard(
+    BuildContext context,
+    CatalogueNotifier notifier,
+    int index,
+  ) {
+    final album = notifier.items[index];
+
+    return AlbumCard(
+      album: album,
+      onTap: () {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => AlbumDetailsScreen(album: album),
+          ),
+        );
+      },
     );
   }
 
