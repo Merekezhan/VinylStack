@@ -23,6 +23,8 @@ import '../../features/roulette/roulette_notifier.dart';
 import '../../features/roulette/roulette_picker.dart';
 
 import 'app_shell.dart';
+import '../storage/catalogue_cache.dart';
+import '../../features/catalogue/cached_album_repository.dart';
 
 class SessionScope extends StatefulWidget {
   const SessionScope({
@@ -66,7 +68,10 @@ class _SessionScopeState extends State<SessionScope> {
       _catalogueClient = catalogueClient;
       _collectionClient = collectionClient;
 
-      _albumRepository = HttpAlbumRepository(catalogueClient);
+      _albumRepository = CachedAlbumRepository(
+        HttpAlbumRepository(catalogueClient),
+        CatalogueCache(),
+      );
 
       _collectionRepository = HttpCollectionRepository(collectionClient);
     }

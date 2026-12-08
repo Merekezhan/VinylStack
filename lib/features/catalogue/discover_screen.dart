@@ -48,11 +48,9 @@ class DiscoverScreen extends StatelessWidget {
             ),
           ),
           if (notifier.isStale)
-            const SliverToBoxAdapter(
-              child: Padding(
-                padding: EdgeInsets.all(16),
-                child: Text('Offline — showing cached records'),
-              ),
+            SliverPadding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+              sliver: SliverToBoxAdapter(child: _buildOfflineBanner(context)),
             ),
           if (notifier.isLoading)
             const SliverFillRemaining(
@@ -236,6 +234,45 @@ class DiscoverScreen extends StatelessWidget {
                 notifier.error == null ? 'Explore More Records' : 'Retry',
               ),
             ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildOfflineBanner(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: AppColors.gold.withValues(alpha: 0.18),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: AppColors.gold),
+      ),
+      child: Row(
+        children: [
+          const Icon(Icons.cloud_off_outlined, color: AppColors.gold, size: 28),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Showing cached records',
+                  style: theme.textTheme.titleMedium,
+                ),
+                const SizedBox(height: 4),
+                const Text(
+                  'Live data is unavailable. '
+                  'Showing previously saved results.',
+                ),
+                TextButton(
+                  onPressed: context.read<CatalogueNotifier>().retry,
+                  child: const Text('Retry connection'),
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
