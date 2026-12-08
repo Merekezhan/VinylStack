@@ -1,0 +1,7 @@
+{
+  "ENV": "prod",
+  "CATALOGUE_HOST": "musicbrainz.org",
+  "COLLECTION_HOST": "6b17fa08130972d84bdcdca5.mockapi.io",
+  "ARTWORK_HOST": "coverartarchive.org",
+  "USE_FAKES": false
+}
