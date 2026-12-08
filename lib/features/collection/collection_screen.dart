@@ -8,6 +8,8 @@ import 'collection_notifier.dart';
 import 'collection_status.dart';
 import 'collection_summary.dart';
 import '../statistics/statistics_screen.dart';
+import '../../core/api/api_error_presenter.dart';
+import '../../core/api/api_exception.dart';
 
 class CollectionScreen extends StatelessWidget {
   const CollectionScreen({super.key});
@@ -220,6 +222,11 @@ class CollectionScreen extends StatelessWidget {
   Widget _buildError(BuildContext context, CollectionNotifier notifier) {
     final theme = Theme.of(context);
     final offline = notifier.isOffline;
+    final error = notifier.error;
+
+    if (error == null) {
+      return const SizedBox.shrink();
+    }
 
     return Center(
       child: Padding(
@@ -239,16 +246,13 @@ class CollectionScreen extends StatelessWidget {
                   ),
                   const SizedBox(height: 16),
                   Text(
-                    offline ? "You're offline" : 'Something went wrong',
+                    ApiErrorPresenter.title(error),
                     style: theme.textTheme.headlineSmall,
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 12),
                   Text(
-                    offline
-                        ? 'Your collection is temporarily unavailable. '
-                              'Check your internet connection and try again.'
-                        : 'Could not complete the request.',
+                    ApiErrorPresenter.message(error),
                     textAlign: TextAlign.center,
                   ),
                   const SizedBox(height: 20),
@@ -262,7 +266,11 @@ class CollectionScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Last error', style: theme.textTheme.labelLarge),
+                        Text(
+                          error is BadResponseException
+                              ? ApiErrorPresenter.message(error)
+                              : error.message,
+                        ),
                         const SizedBox(height: 6),
                         Text(notifier.lastError ?? 'Unknown error'),
                       ],
@@ -276,7 +284,7 @@ class CollectionScreen extends StatelessWidget {
                           ? null
                           : notifier.retry,
                       icon: const Icon(Icons.refresh),
-                      label: Text(offline ? 'Retry connection' : 'Retry'),
+                      label: Text(ApiErrorPresenter.retryLabel(error)),
                     ),
                   ),
                 ],

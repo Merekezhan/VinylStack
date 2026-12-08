@@ -5,6 +5,7 @@ import '../../core/theme/app_colors.dart';
 import 'album_card.dart';
 import 'catalogue_notifier.dart';
 import 'album_details_screen.dart';
+import '../../core/api/api_error_presenter.dart';
 
 class DiscoverScreen extends StatelessWidget {
   const DiscoverScreen({super.key});
@@ -195,6 +196,12 @@ class DiscoverScreen extends StatelessWidget {
 
   Widget _buildError(BuildContext context) {
     final notifier = context.read<CatalogueNotifier>();
+    final theme = Theme.of(context);
+    final error = notifier.error;
+
+    if (error == null) {
+      return const SizedBox.shrink();
+    }
 
     return Center(
       child: Padding(
@@ -202,14 +209,24 @@ class DiscoverScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(Icons.error_outline, size: 48),
-            const SizedBox(height: 12),
-            Text(
-              notifier.error?.message ?? 'Something went wrong.',
-              textAlign: TextAlign.center,
+            Icon(
+              Icons.error_outline,
+              size: 56,
+              color: theme.colorScheme.secondary,
             ),
             const SizedBox(height: 16),
-            FilledButton(onPressed: notifier.retry, child: const Text('Retry')),
+            Text(
+              ApiErrorPresenter.title(error),
+              style: theme.textTheme.headlineSmall,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 12),
+            Text(ApiErrorPresenter.message(error), textAlign: TextAlign.center),
+            const SizedBox(height: 20),
+            FilledButton(
+              onPressed: notifier.retry,
+              child: Text(ApiErrorPresenter.retryLabel(error)),
+            ),
           ],
         ),
       ),
@@ -217,12 +234,13 @@ class DiscoverScreen extends StatelessWidget {
   }
 
   Widget _buildFooter(BuildContext context, CatalogueNotifier notifier) {
+    final error = notifier.error;
     return Padding(
       padding: const EdgeInsets.all(20),
       child: Column(
         children: [
-          if (notifier.error != null) ...[
-            Text(notifier.error?.message ?? ''),
+          if (error != null) ...[
+            Text(ApiErrorPresenter.message(error), textAlign: TextAlign.center),
             const SizedBox(height: 12),
           ],
           if (notifier.isLoadingMore)
