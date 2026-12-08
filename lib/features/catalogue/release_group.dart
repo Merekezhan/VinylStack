@@ -1,3 +1,5 @@
+import '../../core/api/json_reader.dart';
+
 class ReleaseGroup {
   const ReleaseGroup({required this.id, required this.title, this.primaryType});
 
@@ -6,10 +8,12 @@ class ReleaseGroup {
   final String? primaryType;
 
   factory ReleaseGroup.fromJson(Map<String, dynamic> json) {
+    final reader = JsonReader(json, 'release-group');
+
     return ReleaseGroup(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      primaryType: json['primary-type'] as String?,
+      id: reader.string('id'),
+      title: reader.string('title'),
+      primaryType: reader.optionalString('primary-type'),
     );
   }
 

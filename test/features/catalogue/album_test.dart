@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vinylstack/core/api/api_exception.dart';
 import 'package:vinylstack/features/catalogue/album.dart';
 import 'package:vinylstack/features/catalogue/artist.dart';
 import 'package:vinylstack/features/catalogue/release_group.dart';
@@ -40,7 +41,16 @@ void main() {
       final json = sampleJson();
       json['title'] = 123;
 
-      expect(() => Album.fromJson(json), throwsA(isA<TypeError>()));
+      expect(
+        () => Album.fromJson(json),
+        throwsA(
+          isA<BadResponseException>().having(
+            (error) => error.message,
+            'message',
+            contains('album.title'),
+          ),
+        ),
+      );
     });
 
     test('handles missing nullable fields', () {
@@ -83,7 +93,13 @@ void main() {
     test('rejects invalid artist name type', () {
       expect(
         () => Artist.fromJson({'id': 'artist-1', 'name': 100}),
-        throwsA(isA<TypeError>()),
+        throwsA(
+          isA<BadResponseException>().having(
+            (error) => error.message,
+            'message',
+            contains('artist.name'),
+          ),
+        ),
       );
     });
   });
@@ -103,7 +119,13 @@ void main() {
     test('rejects invalid release group ID type', () {
       expect(
         () => ReleaseGroup.fromJson({'id': 123, 'title': '25'}),
-        throwsA(isA<TypeError>()),
+        throwsA(
+          isA<BadResponseException>().having(
+            (error) => error.message,
+            'message',
+            contains('release-group.id'),
+          ),
+        ),
       );
     });
   });

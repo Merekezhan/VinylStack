@@ -1,3 +1,4 @@
+import '../../core/api/json_reader.dart';
 import 'artist.dart';
 import 'release_group.dart';
 
@@ -23,25 +24,35 @@ class Album {
   final String? status;
 
   factory Album.fromJson(Map<String, dynamic> json) {
-    final credits = json['artist-credit'] as List<dynamic>? ?? [];
+    final reader = JsonReader(json, 'album');
 
-    final group = json['release-group'] as Map<String, dynamic>?;
+    final credits = reader.optionalList('artist-credit') ?? [];
+
+    final group = reader.optionalObject('release-group');
+
+    final artists = <Artist>[];
+
+    for (var index = 0; index < credits.length; index++) {
+      final credit = credits[index];
+
+      if (credit is! Map<String, dynamic>) {
+        reader.invalid('artist-credit[$index]', 'JSON object', credit);
+      }
+
+      final creditReader = JsonReader(credit, 'album.artist-credit[$index]');
+
+      artists.add(Artist.fromJson(creditReader.object('artist')));
+    }
 
     return Album(
-      id: json['id'] as String,
-      title: json['title'] as String,
-      artists: List.unmodifiable(
-        credits.map((credit) {
-          final data = credit as Map<String, dynamic>;
-
-          return Artist.fromJson(data['artist'] as Map<String, dynamic>);
-        }),
-      ),
+      id: reader.string('id'),
+      title: reader.string('title'),
+      artists: List.unmodifiable(artists),
       releaseGroup: group == null ? null : ReleaseGroup.fromJson(group),
-      releaseDate: json['date'] as String?,
-      country: json['country'] as String?,
-      packaging: json['packaging'] as String?,
-      status: json['status'] as String?,
+      releaseDate: reader.optionalString('date'),
+      country: reader.optionalString('country'),
+      packaging: reader.optionalString('packaging'),
+      status: reader.optionalString('status'),
     );
   }
 

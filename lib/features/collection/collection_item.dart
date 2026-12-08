@@ -1,4 +1,5 @@
 import 'collection_status.dart';
+import '../../core/api/json_reader.dart';
 
 class CollectionItem {
   const CollectionItem({
@@ -32,42 +33,33 @@ class CollectionItem {
   final DateTime? createdAt;
 
   factory CollectionItem.fromJson(Map<String, dynamic> json) {
+    final reader = JsonReader(json, 'collection');
+
+    final statusValue = reader.string('status');
+
+    CollectionStatus status;
+
+    try {
+      status = CollectionStatus.fromJson(statusValue);
+    } on FormatException {
+      reader.invalid('status', 'valid collection status', statusValue);
+    }
+
     return CollectionItem(
-      id: json['id'] as String,
-      releaseId: json['releaseId'] as String,
-      releaseGroupId: json['releaseGroupId'] as String,
-      albumTitle: json['albumTitle'] as String,
-      artist: json['artist'] as String,
-      releaseYear: json['releaseYear'] as String,
-      pressing: json['pressing'] as String,
-      status: CollectionStatus.fromJson(json['status'] as String),
-      rating: (json['rating'] as num?)?.toDouble(),
-      boughtAt: _parseDate(json['boughtAt']),
-      review: json['review'] as String?,
-      coverUrl: json['coverUrl'] as String?,
-      createdAt: _parseDate(json['createdAt']),
+      id: reader.string('id'),
+      releaseId: reader.string('releaseId'),
+      releaseGroupId: reader.string('releaseGroupId'),
+      albumTitle: reader.string('albumTitle'),
+      artist: reader.string('artist'),
+      releaseYear: reader.string('releaseYear'),
+      pressing: reader.string('pressing'),
+      status: status,
+      rating: reader.optionalDouble('rating'),
+      boughtAt: reader.optionalDate('boughtAt'),
+      review: reader.optionalString('review'),
+      coverUrl: reader.optionalString('coverUrl'),
+      createdAt: reader.optionalDate('createdAt'),
     );
-  }
-
-  static DateTime? _parseDate(dynamic value) {
-    if (value == null || value == '') {
-      return null;
-    }
-
-    if (value is num) {
-      final timestamp = value.toInt();
-
-      return DateTime.fromMillisecondsSinceEpoch(
-        timestamp.abs() < 100000000000 ? timestamp * 1000 : timestamp,
-        isUtc: true,
-      );
-    }
-
-    if (value is String) {
-      return DateTime.parse(value);
-    }
-
-    throw const FormatException('Invalid date format.');
   }
 
   Map<String, dynamic> toJson() {

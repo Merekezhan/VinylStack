@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:vinylstack/core/api/api_exception.dart';
 import 'package:vinylstack/features/collection/collection_item.dart';
 import 'package:vinylstack/features/collection/collection_status.dart';
 
@@ -37,7 +38,16 @@ void main() {
       final json = sampleJson();
       json['rating'] = 'five';
 
-      expect(() => CollectionItem.fromJson(json), throwsA(isA<TypeError>()));
+      expect(
+        () => CollectionItem.fromJson(json),
+        throwsA(
+          isA<BadResponseException>().having(
+            (error) => error.message,
+            'message',
+            contains('collection.rating'),
+          ),
+        ),
+      );
     });
 
     test('handles nullable fields', () {
