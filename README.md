@@ -237,6 +237,20 @@ Tests cover models, repositories, state management, authentication, navigation, 
 
 Final signed APK, release notes and demonstration video will be attached to the final GitHub release.
 
+## Final Release — v1.1.0
+
+- Improved automated test coverage.
+- iTunes API and artwork cache tests.
+- 139 automated tests.
+- Signed Android APK.
+- HTTPS web deployment.
+
+Live Demo:
+https://vinylstack-mereke.netlify.app
+
+GitHub Releases:
+https://github.com/Merekezhan/VinylStack/releases
+
 ## Acknowledgements
 
 MusicBrainz and Cover Art Archive provide music metadata and album artwork.
