@@ -251,6 +251,10 @@ https://vinylstack-mereke.netlify.app
 GitHub Releases:
 https://github.com/Merekezhan/VinylStack/releases
 
+## Demo Video
+
+[Watch VinylStack Demo Video](https://drive.google.com/file/d/1ckv9gg4qdhVy8YW9HB0sASG0rvz_gxbw/view?usp=sharing)
+
 ## Acknowledgements
 
 MusicBrainz and Cover Art Archive provide music metadata and album artwork.
