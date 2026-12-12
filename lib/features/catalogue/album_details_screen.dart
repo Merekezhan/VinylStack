@@ -3,12 +3,13 @@ import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../collection/collection_form_screen.dart';
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import '../collection/collection_item.dart';
 import '../collection/collection_notifier.dart';
 import '../collection/collection_status.dart';
 import 'album.dart';
 import 'album_collection_info.dart';
+import '../artwork/itunes_section.dart';
 
 class AlbumDetailsScreen extends StatelessWidget {
   const AlbumDetailsScreen({super.key, required this.album});
@@ -40,9 +41,11 @@ class AlbumDetailsScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Center(
-                    child: AlbumArtwork(
-                      coverUrl: _isFake ? null : album.coverUrl,
+                    child: ItunesArtwork(
+                      title: album.title,
+                      artist: album.artistName,
                       size: 260,
+                      isFake: _isFake,
                     ),
                   ),
 
@@ -78,6 +81,11 @@ class AlbumDetailsScreen extends StatelessWidget {
                   const SizedBox(height: 28),
 
                   _buildInformation(context),
+                  if (!_isFake) ...[
+                    const SizedBox(height: 24),
+
+                    ItunesSection(title: album.title, artist: album.artistName),
+                  ],
 
                   if (collectionInfo.isInCollection) ...[
                     const SizedBox(height: 16),

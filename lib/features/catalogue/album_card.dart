@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import 'album.dart';
 
 class AlbumCard extends StatelessWidget {
@@ -24,11 +24,11 @@ class AlbumCard extends StatelessWidget {
             children: [
               LayoutBuilder(
                 builder: (context, constraints) {
-                  return AlbumArtwork(
-                    coverUrl: album.id.startsWith('fake-')
-                        ? null
-                        : album.coverUrl,
+                  return ItunesArtwork(
+                    title: album.title,
+                    artist: album.artistName,
                     size: constraints.maxWidth,
+                    isFake: album.id.startsWith('fake-'),
                   );
                 },
               ),

@@ -46,3 +46,10 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Private music for local demonstration
+/assets/audio/just_the_two_of_us.mp3
+
+# Temporary artwork downloads
+/itunes_cover.jpg
+/test_cover.jpg

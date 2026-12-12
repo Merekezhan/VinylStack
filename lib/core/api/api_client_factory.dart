@@ -27,4 +27,13 @@ abstract final class ApiClientFactory {
       onUnauthorized: onUnauthorized,
     );
   }
+
+  static ApiClient itunes(SecureStore secureStore) {
+    return ApiClient(
+      http.Client(),
+      host: Env.itunesHost,
+      secureStore: secureStore,
+      requiresAuth: false,
+    );
+  }
 }

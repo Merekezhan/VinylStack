@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import 'collection_item.dart';
 
 class CollectionCard extends StatelessWidget {
@@ -27,7 +27,12 @@ class CollectionCard extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AlbumArtwork(coverUrl: item.coverUrl, size: 85),
+            ItunesArtwork(
+              title: item.albumTitle,
+              artist: item.artist,
+              size: 110,
+              isFake: item.releaseId.startsWith('fake-'),
+            ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(

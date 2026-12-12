@@ -1,12 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import '../collection/collection_form_screen.dart';
 import '../collection/collection_item.dart';
 import '../collection/collection_notifier.dart';
 import 'roulette_notifier.dart';
 import 'vinyl_disc.dart';
+import '../../core/env.dart';
+
+import 'dart:async';
+import 'dart:developer';
+
+import 'package:audioplayers/audioplayers.dart';
 
 class RouletteScreen extends StatefulWidget {
   const RouletteScreen({super.key});
@@ -21,6 +27,13 @@ class _RouletteScreenState extends State<RouletteScreen>
   late final Animation<double> _rotation;
 
   RouletteNotifier? _notifier;
+
+  AudioPlayer? _audioPlayer;
+
+  bool _musicPlaying = false;
+  bool _musicBusy = false;
+  bool _musicEnabled = true;
+  Future<void>? _audioTask;
 
   @override
   void initState() {
@@ -45,6 +58,8 @@ class _RouletteScreenState extends State<RouletteScreen>
 
   @override
   void dispose() {
+    unawaited(_disposeAudio());
+
     _controller.dispose();
 
     final notifier = _notifier;
@@ -116,7 +131,11 @@ class _RouletteScreenState extends State<RouletteScreen>
                 ),
               ),
 
-              const SizedBox(height: 32),
+              const SizedBox(height: 24),
+
+              _buildMusicPlayer(context),
+
+              const SizedBox(height: 24),
 
               if (collection.isLoading)
                 const Center(child: CircularProgressIndicator())
@@ -187,6 +206,53 @@ class _RouletteScreenState extends State<RouletteScreen>
     );
   }
 
+  Widget _buildMusicPlayer(BuildContext context) {
+    final theme = Theme.of(context);
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Row(
+          children: [
+            CircleAvatar(
+              radius: 24,
+              backgroundColor: theme.colorScheme.primary,
+              child: Icon(
+                Icons.music_note_rounded,
+                color: theme.colorScheme.onPrimary,
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text('VINYL RADIO', style: theme.textTheme.labelSmall),
+                  const SizedBox(height: 4),
+                  Text(
+                    Env.rouletteTrackTitle,
+                    style: theme.textTheme.titleMedium,
+                  ),
+                  Text(
+                    Env.rouletteTrackArtist,
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            IconButton.filled(
+              tooltip: _musicPlaying ? 'Stop music' : 'Play music',
+              onPressed: _musicBusy ? null : _toggleMusic,
+              icon: Icon(
+                _musicPlaying ? Icons.stop_rounded : Icons.play_arrow_rounded,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildResult(BuildContext context, CollectionItem item) {
     final theme = Theme.of(context);
 
@@ -205,7 +271,12 @@ class _RouletteScreenState extends State<RouletteScreen>
 
             const SizedBox(height: 16),
 
-            AlbumArtwork(coverUrl: item.coverUrl, size: 120),
+            ItunesArtwork(
+              title: item.albumTitle,
+              artist: item.artist,
+              size: 180,
+              isFake: item.releaseId.startsWith('fake-'),
+            ),
 
             const SizedBox(height: 16),
 
@@ -240,13 +311,84 @@ class _RouletteScreenState extends State<RouletteScreen>
     );
   }
 
+  Future<void> _setMusic(bool play) async {
+    if (_musicBusy || !mounted) return;
+
+    setState(() {
+      _musicBusy = true;
+    });
+
+    final task = _changePlayback(play);
+    _audioTask = task;
+
+    try {
+      await task;
+    } finally {
+      if (mounted) {
+        setState(() {
+          _musicBusy = false;
+        });
+      }
+    }
+  }
+
+  Future<void> _changePlayback(bool play) async {
+    try {
+      if (play) {
+        final player = _audioPlayer ??= AudioPlayer();
+
+        await player.setReleaseMode(ReleaseMode.loop);
+
+        if (!mounted) return;
+
+        await player.play(AssetSource(Env.rouletteTrack), volume: 0.5);
+      } else {
+        await _audioPlayer?.stop();
+      }
+
+      if (mounted) {
+        setState(() {
+          _musicPlaying = play;
+        });
+      }
+    } on Exception {
+      log('Roulette audio playback failed.', name: 'roulette');
+
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Music is currently unavailable.')),
+        );
+      }
+    }
+  }
+
+  Future<void> _disposeAudio() async {
+    try {
+      await _audioTask;
+      await _audioPlayer?.dispose();
+    } on Exception {
+      log('Could not dispose audio player.', name: 'roulette');
+    }
+  }
+
+  Future<void> _toggleMusic() async {
+    setState(() {
+      _musicEnabled = !_musicPlaying;
+    });
+
+    await _setMusic(_musicEnabled);
+  }
+
   Future<void> _spin() async {
     final roulette = context.read<RouletteNotifier>();
-
     final items = context.read<CollectionNotifier>().items;
 
     if (!roulette.startSpin(items)) {
       return;
+    }
+
+    if (_musicEnabled && !_musicPlaying) {
+      unawaited(_setMusic(true));
     }
 
     try {

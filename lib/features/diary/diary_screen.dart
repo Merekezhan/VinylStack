@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import '../collection/collection_notifier.dart';
 import 'diary_entry.dart';
 import 'diary_form_screen.dart';
@@ -226,7 +226,11 @@ class DiaryScreen extends StatelessWidget {
 
             Row(
               children: [
-                AlbumArtwork(coverUrl: entry.coverUrl, size: 80),
+                ItunesArtwork(
+                  title: entry.albumTitle,
+                  artist: entry.artist,
+                  size: 110,
+                ),
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(

@@ -1,5 +1,21 @@
 abstract final class Env {
   static const name = String.fromEnvironment('ENV', defaultValue: 'dev');
+  static const itunesHost = 'itunes.apple.com';
+
+  static const rouletteTrack = String.fromEnvironment(
+    'ROULETTE_TRACK',
+    defaultValue: 'audio/vinyl_evening.wav',
+  );
+
+  static const rouletteTrackTitle = String.fromEnvironment(
+    'ROULETTE_TRACK_TITLE',
+    defaultValue: 'Vinyl Evening',
+  );
+
+  static const rouletteTrackArtist = String.fromEnvironment(
+    'ROULETTE_TRACK_ARTIST',
+    defaultValue: 'Original instrumental',
+  );
 
   static const catalogueHost = String.fromEnvironment(
     'CATALOGUE_HOST',

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../core/widgets/album_artwork.dart';
+import '../artwork/itunes_artwork.dart';
 import 'collection_item.dart';
 import 'collection_notifier.dart';
 import 'collection_status.dart';
@@ -245,7 +245,15 @@ class _CollectionFormScreenState extends State<CollectionFormScreen> {
         padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            AlbumArtwork(coverUrl: widget.item.coverUrl, size: 85),
+            ItunesArtwork(
+              title: widget.item.albumTitle,
+              artist: widget.item.artist,
+              size: 110,
+              isFake:
+                  widget.item.releaseId.startsWith('fake-') ||
+                  widget.item.albumTitle.trim().isEmpty ||
+                  widget.item.artist.trim().isEmpty,
+            ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(
