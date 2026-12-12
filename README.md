@@ -11,6 +11,14 @@ VinylStack is a Flutter mobile application for vinyl collectors and music lovers
 - **Course:** Mobile Development
 - **Project:** Lab 2 & Final Project
 
+## Live Demo
+
+https://vinylstack-mereke.netlify.app
+
+Demo credentials:
+- Email: demo@vinylstack.com
+- Password: vinyl123
+
 ## Main Features
 
 | Feature | Description |
@@ -26,6 +34,34 @@ VinylStack is a Flutter mobile application for vinyl collectors and music lovers
 | Offline Mode | Access previously cached catalogue results |
 | Album Artwork | Automatic album artwork lookup using iTunes |
 | Vinyl Radio | Local audio playback during vinyl roulette |
+
+## Quality Assurance
+
+- Automated tests: 129 passed, 0 failed
+- Test execution time: 7 seconds
+- Flutter Analyze: No issues found
+- Layer Checker: Passed
+- Test command: flutter test --concurrency=8
+
+## Android Release Builds
+
+| Artifact | Size |
+|---|---:|
+| Universal APK | 62.43 MB |
+| Android App Bundle | 60.72 MB |
+| ARM64 APK | 25.64 MB |
+| ARM32 APK | 23.04 MB |
+| x86_64 APK | 27.11 MB |
+| Debug Symbols | 3.05 MB |
+
+Release signing, ABI splitting and Dart obfuscation
+have been configured.
+
+## Deployment
+
+- Web hosting: Netlify
+- HTTPS: Enabled
+- Source control: GitHub
 
 ## Screenshots
 

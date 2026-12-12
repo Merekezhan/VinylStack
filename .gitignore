@@ -53,3 +53,14 @@ app.*.map.json
 # Temporary artwork downloads
 /itunes_cover.jpg
 /test_cover.jpg
+
+# Local release artifacts
+/releases/
+
+/releases/
+/vinylstack-web.zip
+/vinylstack-netlify.zip
+**/key.properties
+**/*.jks
+**/*.keystore
+/assets/audio/just_the_two_of_us.mp3
